@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ant Adventures — Australian B2B Partners 2026</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green-dark:   #1A5C38;
+    --green-mid:    #2E7D52;
+    --green-light:  #4CAF7D;
+    --green-pale:   #D6EFD8;
+    --coral:        #E8472A;
+    --gold:         #C9932A;
+    --cream:        #FAF8F4;
+    --white:        #FFFFFF;
+    --gray-100:     #F5F5F5;
+    --gray-200:     #E8E8E8;
+    --gray-500:     #888888;
+    --gray-700:     #444444;
+    --gray-900:     #1A1A1A;
+    --shadow-sm:    0 1px 4px rgba(0,0,0,0.08);
+    --shadow-md:    0 4px 16px rgba(0,0,0,0.12);
+    --shadow-lg:    0 8px 32px rgba(0,0,0,0.14);
+    --radius:       10px;
+    --font:         'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  body { font-family: var(--font); background: var(--cream); color: var(--gray-900); line-height: 1.5; }
+  a { color: var(--green-mid); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Header ── */
+  .hero {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 60%, #3a9e6a 100%);
+    color: white; padding: 48px 32px 40px; text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .hero-logo { font-size: 13px; letter-spacing: 4px; text-transform: uppercase; opacity: 0.75; margin-bottom: 10px; }
+  .hero h1 { font-size: clamp(22px, 4vw, 34px); font-weight: 700; letter-spacing: -0.5px; margin-bottom: 10px; }
+  .hero p { font-size: 15px; opacity: 0.85; max-width: 560px; margin: 0 auto 24px; }
+  .hero-stats { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; }
+  .hero-stat { text-align: center; }
+  .hero-stat .num { font-size: 28px; font-weight: 800; display: block; }
+  .hero-stat .lbl { font-size: 11px; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ── Controls bar ── */
+  .controls {
+    background: var(--white); border-bottom: 1px solid var(--gray-200);
+    padding: 16px 32px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-sm);
+  }
+  .search-box {
+    flex: 1; min-width: 200px; max-width: 360px;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--gray-100); border: 1.5px solid var(--gray-200);
+    border-radius: 8px; padding: 8px 14px;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus-within { border-color: var(--green-mid); background: white; }
+  .search-box input {
+    border: none; background: transparent; outline: none;
+    font-size: 14px; width: 100%; color: var(--gray-900);
+  }
+  .search-icon { color: var(--gray-500); font-size: 16px; flex-shrink: 0; }
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: 1.5px solid var(--gray-200); background: white;
+    color: var(--gray-700); transition: all 0.18s;
+  }
+  .filter-btn:hover { border-color: var(--green-mid); color: var(--green-dark); }
+  .filter-btn.active { background: var(--green-dark); color: white; border-color: var(--green-dark); }
+  .count-badge {
+    margin-left: auto; background: var(--green-pale); color: var(--green-dark);
+    font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 20px;
+  }
+
+  /* ── Main layout ── */
+  .main { max-width: 1400px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* ── Section headers (Fit groups) ── */
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin: 32px 0 16px; padding: 12px 18px;
+    border-radius: var(--radius); font-weight: 700; font-size: 15px;
+  }
+  .section-header.s5 { background: #D6EFD8; color: #1A5C38; border-left: 4px solid #1A5C38; }
+  .section-header.s4 { background: #EBF5EB; color: #2E7D52; border-left: 4px solid #2E7D52; }
+  .section-header.s3 { background: #FFF8E1; color: #856D00; border-left: 4px solid #C9932A; }
+  .section-header.s2 { background: #FFF0EE; color: #B22222; border-left: 4px solid #E8472A; }
+  .section-header .stars { font-size: 18px; }
+  .section-header .tag {
+    margin-left: auto; font-size: 12px; font-weight: 600;
+    padding: 3px 10px; border-radius: 12px; background: rgba(0,0,0,0.08);
+  }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow-md); }
+  table { width: 100%; border-collapse: collapse; background: white; font-size: 13px; }
+  thead th {
+    background: var(--green-dark); color: white; font-weight: 600;
+    padding: 12px 14px; text-align: left; white-space: nowrap;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  thead th:first-child { width: 38px; text-align: center; border-radius: 10px 0 0 0; }
+  thead th:last-child { border-radius: 0 10px 0 0; }
+  tbody tr { border-bottom: 1px solid var(--gray-200); transition: background 0.15s; }
+  tbody tr:hover { background: #F0FAF3 !important; }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 13px 14px; vertical-align: top; }
+  td:first-child { text-align: center; font-weight: 700; color: var(--gray-500); font-size: 12px; }
+
+  /* row bg by score */
+  tr.s5 { background: #F7FDF8; }
+  tr.s4 { background: #FAFFFE; }
+  tr.s3 { background: white; }
+  tr.s2 { background: #FFFCFC; }
+
+  /* ── Company name cell ── */
+  .co-name { font-weight: 700; font-size: 14px; color: var(--gray-900); display: block; margin-bottom: 3px; }
+  .co-state {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    background: var(--gray-100); color: var(--gray-500);
+    padding: 2px 8px; border-radius: 10px; margin-top: 2px;
+  }
+  .co-type { font-size: 12px; color: var(--gray-500); margin-top: 4px; }
+
+  /* ── Contact links ── */
+  .contact-cell { display: flex; flex-direction: column; gap: 5px; min-width: 190px; }
+  .contact-item { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; }
+  .contact-item .icon { flex-shrink: 0; width: 16px; color: var(--green-mid); margin-top: 1px; }
+  .contact-item a { color: var(--green-dark); font-weight: 500; word-break: break-all; }
+  .contact-item span { color: var(--gray-700); }
+  .no-email { color: var(--gray-500); font-style: italic; font-size: 11px; }
+
+  /* ── Score badge ── */
+  .score-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    font-weight: 800; font-size: 16px; flex-shrink: 0;
+  }
+  .score-badge.s5 { background: #1A5C38; color: white; }
+  .score-badge.s4 { background: #2E7D52; color: white; }
+  .score-badge.s3 { background: #C9932A; color: white; }
+  .score-badge.s2 { background: #E8472A; color: white; }
+
+  /* ── Focus tag ── */
+  .focus-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .focus-tag {
+    background: var(--green-pale); color: var(--green-dark);
+    font-size: 11px; font-weight: 500;
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .focus-tag.mice { background: #FFF8E1; color: #856D00; }
+  .focus-tag.luxury { background: #F3E5FF; color: #6B2FA0; }
+  .focus-tag.vietnam { background: #FFE8E5; color: #C0392B; font-weight: 700; }
+  .focus-tag.wholesale { background: #E3F2FD; color: #1565C0; }
+  .focus-tag.adventure { background: #E8F5E9; color: #2E7D32; }
+
+  /* ── Notes cell ── */
+  .notes-cell { font-size: 12px; color: var(--gray-700); line-height: 1.55; max-width: 320px; }
+  .hot-tag {
+    display: inline-block; background: var(--coral); color: white;
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+    margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .verify-tag {
+    display: inline-block; background: #FFF3CD; color: #856D00;
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+    margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  /* ── Top 5 section ── */
+  .top5-section { margin-top: 48px; }
+  .top5-title {
+    font-size: 20px; font-weight: 800; color: var(--green-dark);
+    margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+  }
+  .top5-title::after {
+    content: ''; flex: 1; height: 2px; background: linear-gradient(to right, var(--green-pale), transparent);
+  }
+  .top5-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  .top5-card {
+    background: white; border-radius: 14px; padding: 22px;
+    border: 1.5px solid var(--green-pale); box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .top5-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .top5-card .rank {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .top5-card .rank-num {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--green-dark);
+    color: white; font-weight: 800; font-size: 15px; display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .top5-card .rank-name { font-weight: 700; font-size: 15px; color: var(--gray-900); }
+  .top5-card .rank-location { font-size: 12px; color: var(--gray-500); }
+  .top5-card .pitch { font-size: 13px; color: var(--gray-700); line-height: 1.6; margin-bottom: 14px; }
+  .top5-card .cta {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--green-dark); color: white; padding: 8px 16px;
+    border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    border: none; transition: background 0.2s;
+  }
+  .top5-card .cta:hover { background: var(--green-mid); }
+
+  /* ── Footer ── */
+  .footer {
+    background: var(--green-dark); color: rgba(255,255,255,0.65);
+    text-align: center; padding: 24px; font-size: 13px; margin-top: 0;
+  }
+  .footer strong { color: white; }
+
+  /* ── Hidden rows ── */
+  tr.hidden { display: none; }
+  .section-block.hidden { display: none; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .controls { padding: 12px 16px; }
+    .main { padding: 16px 12px 40px; }
+    .hero { padding: 32px 16px 28px; }
+    td { padding: 10px 10px; }
+    .notes-cell { max-width: 200px; }
+  }
+
+  /* ── Print ── */
+  @media print {
+    .controls, .hero-stats { display: none; }
+    body { background: white; }
+    .table-wrap { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-logo">The Ant Adventures · Vietnam Slow-Luxury</div>
+  <h1>🇦🇺 Australian B2B Tourism Partners Database</h1>
+  <p>Qualified outbound tour operators, luxury agencies, and MICE companies for Vietnam / Indochina inbound partnerships</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><span class="num">50</span><span class="lbl">Companies</span></div>
+    <div class="hero-stat"><span class="num">5</span><span class="lbl">States Covered</span></div>
+    <div class="hero-stat"><span class="num">21</span><span class="lbl">Hot &amp; Warm Leads</span></div>
+    <div class="hero-stat"><span class="num">June 2026</span><span class="lbl">Last Updated</span></div>
+  </div>
+</div>
+
+<!-- ══ CONTROLS ═══════════════════════════════════════════════════════════════ -->
+<div class="controls">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search company, city, email…" oninput="filterTable()">
+  </div>
+  <div class="filter-group">
+    <button class="filter-btn active" onclick="filterScore('all', this)">All 50</button>
+    <button class="filter-btn" onclick="filterScore('5', this)">⭐ Score 5</button>
+    <button class="filter-btn" onclick="filterScore('4', this)">⭐ Score 4</button>
+    <button class="filter-btn" onclick="filterScore('3', this)">⭐ Score 3</button>
+    <button class="filter-btn" onclick="filterScore('2', this)">Score 2</button>
+  </div>
+  <div class="count-badge" id="countBadge">50 companies shown</div>
+</div>
+
+<!-- ══ MAIN ═══════════════════════════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- ─ FIT 5 ─ -->
+  <div class="section-block" data-score="5">
+    <div class="section-header s5">
+      <span class="stars">⭐⭐⭐⭐⭐</span>
+      <span>Score 5 — HOT LEADS &nbsp;·&nbsp; Sells Vietnam + luxury/boutique + tailor-made + affluent 45+ clients</span>
+      <span class="tag">5 companies</span>
+    </div>
+    <div class="table-wrap">
+      <table id="mainTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Company</th>
+            <th>Contact</th>
+            <th>Focus / Markets</th>
+            <th style="width:46px;text-align:center;">Score</th>
+            <th>Outreach Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+
+<!-- ===== SCORE 5 ===== -->
+<tr class="s5" data-score="5">
+  <td>1</td>
+  <td>
+    <span class="co-name">Asia Escape Holidays</span>
+    <span class="co-state">Perth, WA</span>
+    <div class="co-type">Boutique Outbound Operator</div>
+  </td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.asiaescapeholidays.com.au" target="_blank">asiaescapeholidays.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@asiaescapeholidays.com.au">info@asiaescapeholidays.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>+61 8 9273 8090</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Asia</span><span class="focus-tag">Indian Ocean</span><span class="focus-tag">Cruises</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s5">5</span></td>
+  <td class="notes-cell"><span class="hot-tag">🔥 Top Priority</span><br>Asia-only boutique operator; 10+ yrs; affluent AU couples & families. Pitch exclusive off-beaten-path experiences + private guide access.</td>
+</tr>
+
+<tr class="s5" data-score="5">
+  <td>2</td>
+  <td>
+    <span class="co-name">Travel Associates Australia</span>
+    <span class="co-state">National (Sydney HQ)</span>
+    <div class="co-type">Luxury Travel Agency (Virtuoso-tier)</div>
+  </td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.travelassociates.com" target="_blank">travelassociates.com</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div>
+    <div class="contact-item"><span class="icon">📞</span><span>13 70 71</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag luxury">Luxury</span><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Tailor-made</span><span class="focus-tag">Worldwide</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s5">5</span></td>
+  <td class="notes-cell"><span class="hot-tag">🔥 Top Priority</span><br>AUS/NZ's leading luxury agency; 200+ advisors nationwide; Virtuoso-equivalent. Propose preferred supplier arrangement with private villa & exclusive access portfolio.</td>
+</tr>
+
+<tr class="s5" data-score="5">
+  <td>3</td>
+  <td>
+    <span class="co-name">Abercrombie &amp; Kent Australia</span>
+    <span class="co-state">Melbourne, VIC</span>
+    <div class="co-type">Ultra-Luxury Outbound Operator</div>
+  </td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.abercrombiekent.com.au" target="_blank">abercrombiekent.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:inbound@abercrombiekent.com">inbound@abercrombiekent.com</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>+61 3 9536 1825</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag luxury">Ultra-Luxury</span><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Worldwide</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s5">5</span></td>
+  <td class="notes-cell"><span class="hot-tag">🔥 Top Priority</span><br>Globally renowned luxury brand; Vietnam in current portfolio. Approach trade/partnerships desk. Offer exclusive private villa + guide access unavailable to competitors.</td>
+</tr>
+
+<tr class="s5" data-score="5">
+  <td>4</td>
+  <td>
+    <span class="co-name">Luxury Women's Tours</span>
+    <span class="co-state">Brisbane, QLD</span>
+    <div class="co-type">Boutique Outbound (Women's Luxury)</div>
+  </td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.luxurywomenstours.com.au" target="_blank">luxurywomenstours.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div>
+    <div class="contact-item"><span class="icon">📞</span><span>Check website</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Laos</span><span class="focus-tag">Cambodia</span><span class="focus-tag luxury">Women's Luxury</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s5">5</span></td>
+  <td class="notes-cell"><span class="hot-tag">🔥 Top Priority</span><br>23-day Indochina tour confirmed; luxury boutique hotels; women 45+. Co-design a TAD-branded women's Vietnam signature experience.</td>
+</tr>
+
+<tr class="s5" data-score="5">
+  <td>5</td>
+  <td>
+    <span class="co-name">Contours Travel</span>
+    <span class="co-state">Melbourne, VIC</span>
+    <div class="co-type">Asia Specialist Boutique Operator</div>
+  </td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.contourstravel.com.au" target="_blank">contourstravel.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@contourstravel.com.au">info@contourstravel.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>+61 3 9824 4400</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Cambodia</span><span class="focus-tag">Laos</span><span class="focus-tag">Thailand</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s5">5</span></td>
+  <td class="notes-cell"><span class="hot-tag">🔥 Top Priority</span><br>30+ years Asia tailor-made specialist; brand DNA mirrors TAD. Pitch as exclusive ground partner — "their expertise meets our access." Call directly.</td>
+</tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div><!-- /section block 5 -->
+
+  <!-- ─ FIT 4 ─ -->
+  <div class="section-block" data-score="4">
+    <div class="section-header s4">
+      <span class="stars">⭐⭐⭐⭐</span>
+      <span>Score 4 — WARM LEADS &nbsp;·&nbsp; Strong Vietnam/Asia positioning + luxury or boutique element</span>
+      <span class="tag">16 companies</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Company</th><th>Contact</th><th>Focus / Markets</th>
+            <th style="width:46px;text-align:center;">Score</th><th>Outreach Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+
+<tr class="s4" data-score="4">
+  <td>6</td>
+  <td><span class="co-name">Beyond Travel</span><span class="co-state">Sydney, NSW</span><div class="co-type">Boutique Outbound Operator</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.beyondtravel.com.au" target="_blank">beyondtravel.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@beyondtravel.com.au">info@beyondtravel.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>+61 2 9080 0400</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Asia</span><span class="focus-tag">Small Group</span><span class="focus-tag">Cruises</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell">"Go beyond the ordinary" brand voice; Vietnam product confirmed; boutique positioning. Pitch as exclusive ground partner for immersive private experiences.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>7</td>
+  <td><span class="co-name">Adventure World</span><span class="co-state">Sydney, NSW</span><div class="co-type">Asia / Adventure Outbound</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.adventureworld.com.au" target="_blank">adventureworld.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div>
+    <div class="contact-item"><span class="icon">📞</span><span>Check website</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Cambodia</span><span class="focus-tag">Laos</span><span class="focus-tag adventure">Adventure</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell">Dedicated Asia product portfolio; active/experiential audience; strong SEA coverage. Well-established trade channel.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>8</td>
+  <td><span class="co-name">Wendy Wu Tours Australia</span><span class="co-state">Sydney, NSW</span><div class="co-type">Asia Touring Specialist</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.wendywutours.com.au" target="_blank">wendywutours.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div>
+    <div class="contact-item"><span class="icon">📞</span><span>1300 727 998</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">China</span><span class="focus-tag">Japan</span><span class="focus-tag">SE Asia</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell">Australia's leading Asia touring brand; Vietnam is flagship product. Approach as premium ground partner / boutique supplement to their existing Vietnam product.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>9</td>
+  <td><span class="co-name">The Sophisticated Traveller</span><span class="co-state">Sydney, NSW</span><div class="co-type">Luxury Boutique Agency</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.thesophisticatedtraveller.com.au" target="_blank">thesophisticatedtraveller.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@thesophisticatedtraveller.com.au">info@thesophisticatedtraveller.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>+61 2 9280 0711</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag luxury">Luxury</span><span class="focus-tag">Asia</span><span class="focus-tag">Tailor-made</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell">Boutique affluent client base; custom Asia itineraries; aligns with TAD's private & bespoke approach. Strong Sydney market.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>10</td>
+  <td><span class="co-name">InsideAsia Tours (AU market)</span><span class="co-state">Sydney, NSW</span><div class="co-type">Asia Boutique Specialist</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.insideasiatours.com" target="_blank">insideasiatours.com</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div>
+    <div class="contact-item"><span class="icon">📞</span><span>Check website</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Japan</span><span class="focus-tag">Bhutan</span><span class="focus-tag luxury">Specialist</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell">UK-based with active AU market; tailor-made only; independent traveller focus. Deep Asia expertise matches TAD positioning perfectly.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>11</td>
+  <td><span class="co-name">Audley Travel Australia</span><span class="co-state">Sydney, NSW</span><div class="co-type">Bespoke Tailor-made (UK brand)</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.audleytravel.com/au" target="_blank">audleytravel.com/au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div>
+    <div class="contact-item"><span class="icon">📞</span><span>+61 2 9037 0130</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag luxury">Bespoke</span><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Laos</span><span class="focus-tag">Asia</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell">Dedicated country specialists model; premium spend clientele. Approach Vietnam country specialist directly and offer a famil. High-value partnership.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>12</td>
+  <td><span class="co-name">Cox &amp; Kings Australia</span><span class="co-state">Sydney, NSW</span><div class="co-type">Luxury Outbound Operator</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.coxandkings.com.au" target="_blank">coxandkings.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:reservations@coxandkings.com.au">reservations@coxandkings.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>+61 2 9251 0655</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag luxury">Luxury</span><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Asia</span><span class="focus-tag">India</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell"><span class="verify-tag">⚠ Verify trading status</span><br>Heritage luxury brand; Vietnam in portfolio. Confirm current operations before outreach.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>13</td>
+  <td><span class="co-name">Captain's Choice</span><span class="co-state">Sydney, NSW</span><div class="co-type">Ultra-Luxury Touring (APT brand)</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.captainschoice.com.au" target="_blank">captainschoice.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:enquiries@captainschoice.com.au">enquiries@captainschoice.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>1300 222 808</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag luxury">Ultra-Luxury</span><span class="focus-tag">Small Group</span><span class="focus-tag">Expedition</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell">APT's UHNW brand; 14–20 pax max; high-spend 65+ Australians. Pitch exclusive Vietnam river/culture extension for their high-net-worth clientele.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>14</td>
+  <td><span class="co-name">Travel at 60</span><span class="co-state">Brisbane, QLD</span><div class="co-type">Senior Traveller Specialist (60+)</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.travelat60.com.au" target="_blank">travelat60.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div>
+    <div class="contact-item"><span class="icon">📞</span><span>Check website</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">SE Asia</span><span class="focus-tag">60+ Audience</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell">Australia's largest 60+ travel brand; Vietnam tours confirmed on social. Affluent retirees = ideal TAD audience. Pitch slow-paced, comfortable luxury.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>15</td>
+  <td><span class="co-name">The Travel Collective</span><span class="co-state">Perth, WA</span><div class="co-type">Boutique Luxury Agency</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.thetravelcollective.com.au" target="_blank">thetravelcollective.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@thetravelcollective.com.au">info@thetravelcollective.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>Check website</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag luxury">Luxury</span><span class="focus-tag">Asia</span><span class="focus-tag">Tailor-made</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell">WA boutique luxury agency; strong Asia product. Perth market underserved — good regional opportunity to build exclusive WA partnership.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>16</td>
+  <td><span class="co-name">Experience Travel Group (AU)</span><span class="co-state">Sydney, NSW</span><div class="co-type">Asia Boutique Specialist</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.experiencetravelgroup.com" target="_blank">experiencetravelgroup.com</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div>
+    <div class="contact-item"><span class="icon">📞</span><span>Check website</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Sri Lanka</span><span class="focus-tag">Bhutan</span><span class="focus-tag luxury">Cultural</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell">UK brand with growing AU market; cultural immersion focus; high-spend clientele. TAD's slow-luxury positioning maps exactly onto their product philosophy.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>17</td>
+  <td><span class="co-name">Pinpoint Travel Group</span><span class="co-state">Sydney, NSW</span><div class="co-type">Asia Specialist Wholesaler</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.pinpointtravel.com.au" target="_blank">pinpointtravel.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@pinpointtravel.com.au">info@pinpointtravel.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>Check website</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag wholesale">Wholesale</span><span class="focus-tag">Indochina</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell"><span class="verify-tag">⚠ Verify independently</span><br>B2B wholesale trade; Vietnam & Indochina core product. Strong wholesale fit if active — confirm before outreach.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>18</td>
+  <td><span class="co-name">Private Journeys</span><span class="co-state">Melbourne, VIC</span><div class="co-type">Private Tailor-made Specialist</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.privatejourneys.com.au" target="_blank">privatejourneys.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@privatejourneys.com.au">info@privatejourneys.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>Check website</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag luxury">Private</span><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Asia</span><span class="focus-tag">Bespoke</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell"><span class="verify-tag">⚠ Verify independently</span><br>Bespoke private itineraries; 'private' as core brand pillar matches TAD perfectly. Verify if active.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>19</td>
+  <td><span class="co-name">Meaningful Escapes</span><span class="co-state">Melbourne, VIC</span><div class="co-type">Transformative Luxury Travel</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.meaningfulescapes.com.au" target="_blank">meaningfulescapes.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@meaningfulescapes.com.au">info@meaningfulescapes.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>Check website</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag luxury">Slow Luxury</span><span class="focus-tag">Mindful Travel</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell"><span class="verify-tag">⚠ Verify independently</span><br>Wellbeing + culture positioning; strong slow-travel DNA. TAD's ideal brand partner. Verify if active.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>20</td>
+  <td><span class="co-name">Asean Explorer</span><span class="co-state">Sydney, NSW</span><div class="co-type">SEA Specialist Operator</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.aseanexplorer.com.au" target="_blank">aseanexplorer.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@aseanexplorer.com.au">info@aseanexplorer.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>Check website</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Thailand</span><span class="focus-tag">Cambodia</span><span class="focus-tag">Laos</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell"><span class="verify-tag">⚠ Verify independently</span><br>Dedicated Southeast Asia specialist. Verify if active — strong thematic fit if confirmed.</td>
+</tr>
+
+<tr class="s4" data-score="4">
+  <td>21</td>
+  <td><span class="co-name">Authentic Travelling</span><span class="co-state">Sydney, NSW</span><div class="co-type">Cultural Boutique Operator</div></td>
+  <td class="contact-cell">
+    <div class="contact-item"><span class="icon">🌐</span><a href="https://www.authentictravelling.com.au" target="_blank">authentictravelling.com.au</a></div>
+    <div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@authentictravelling.com.au">info@authentictravelling.com.au</a></div>
+    <div class="contact-item"><span class="icon">📞</span><span>Check website</span></div>
+  </td>
+  <td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag luxury">Cultural Depth</span><span class="focus-tag">Immersive</span></div></td>
+  <td style="text-align:center;"><span class="score-badge s4">4</span></td>
+  <td class="notes-cell"><span class="verify-tag">⚠ Verify independently</span><br>Slow-travel & cultural depth ethos directly mirrors TAD. Verify before outreach.</td>
+</tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div><!-- /section block 4 -->
+
+  <!-- ─ FIT 3 ─ -->
+  <div class="section-block" data-score="3">
+    <div class="section-header s3">
+      <span class="stars">⭐⭐⭐</span>
+      <span>Score 3 — POTENTIAL &nbsp;·&nbsp; Asia outbound with premium element; lower priority outreach</span>
+      <span class="tag">27 companies</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Company</th><th>Contact</th><th>Focus / Markets</th>
+            <th style="width:46px;text-align:center;">Score</th><th>Outreach Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+
+<tr class="s3" data-score="3"><td>22</td><td><span class="co-name">World Expeditions</span><span class="co-state">Melbourne, VIC</span><div class="co-type">Adventure / Small Group</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.worldexpeditions.com.au" target="_blank">worldexpeditions.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:travel@worldexpeditions.com.au">travel@worldexpeditions.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>+61 3 8631 3300</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag adventure">Cycling</span><span class="focus-tag adventure">Trekking</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Vietnam cycling & trekking confirmed. Differentiate TAD as the luxury extension of their active itineraries.</td></tr>
+
+<tr class="s3" data-score="3"><td>23</td><td><span class="co-name">Intrepid Travel Australia</span><span class="co-state">Melbourne, VIC</span><div class="co-type">Small Group Adventure</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.intrepidtravel.com.au" target="_blank">intrepidtravel.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:agents@intrepidtravel.com">agents@intrepidtravel.com</a></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Cambodia</span><span class="focus-tag">Laos</span><span class="focus-tag adventure">Adventure</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Largest small-group operator; has 'Premium' & 'Comfort' product lines. Approach premium division only.</td></tr>
+
+<tr class="s3" data-score="3"><td>24</td><td><span class="co-name">G Adventures Australia</span><span class="co-state">Melbourne, VIC</span><div class="co-type">Small Group Adventure</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.gadventures.com.au" target="_blank">gadventures.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:agents@gadventures.com">agents@gadventures.com</a></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Cambodia</span><span class="focus-tag adventure">Small Group</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">'National Geographic Journeys' & 'Roamies' upscale lines have crossover appeal. Target premium product divisions.</td></tr>
+
+<tr class="s3" data-score="3"><td>25</td><td><span class="co-name">APT Travel Group</span><span class="co-state">Melbourne, VIC</span><div class="co-type">Premium Touring</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.aptouring.com.au" target="_blank">aptouring.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>+61 3 9277 8620</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Mekong Cruise</span><span class="focus-tag">Premium</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Australia's largest tour company; Mekong cruise product. Approach as shore-excursion / pre-post cruise ground partner.</td></tr>
+
+<tr class="s3" data-score="3"><td>26</td><td><span class="co-name">Travelmarvel</span><span class="co-state">Melbourne, VIC</span><div class="co-type">Premium Value Touring (APT brand)</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.travelmarvel.com.au" target="_blank">travelmarvel.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Mekong River</span><span class="focus-tag">Premium Value</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">APT's mid-tier brand; Mekong cruise includes Vietnam. Partner for pre/post cruise land experiences.</td></tr>
+
+<tr class="s3" data-score="3"><td>27</td><td><span class="co-name">TravelManagers Australia</span><span class="co-state">National</span><div class="co-type">Home-based Agents Network</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.travelmanagers.com.au" target="_blank">travelmanagers.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>1800 019 599</span></div></td><td><div class="focus-tags"><span class="focus-tag">Tailor-made</span><span class="focus-tag">Nationwide</span><span class="focus-tag">1,350+ Agents</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">1,350+ agents; some specialise in Asia luxury. Approach head office for group preferred-supplier onboarding.</td></tr>
+
+<tr class="s3" data-score="3"><td>28</td><td><span class="co-name">Scenic Luxury Cruises &amp; Tours</span><span class="co-state">Sydney, NSW</span><div class="co-type">Luxury Touring / Cruising</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.scenic.com.au" target="_blank">scenic.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:reservations@scenic.com.au">reservations@scenic.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>1300 790 372</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag luxury">Luxury</span><span class="focus-tag">Mekong Cruise</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Mekong river cruise; wealthy 60+ AU clients. Pitch TAD as exclusive shore experience partner along the Vietnam Mekong route.</td></tr>
+
+<tr class="s3" data-score="3"><td>29</td><td><span class="co-name">Peregrine Travel Adelaide</span><span class="co-state">Adelaide, SA</span><div class="co-type">Asia &amp; Adventure Travel Agency</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.peregrinetraveladelaide.com.au" target="_blank">peregrinetraveladelaide.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Cambodia</span><span class="focus-tag adventure">Adventure</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">SA-based independent agency (not Intrepid's Peregrine brand); Vietnam & Cambodia confirmed. Boutique SA market.</td></tr>
+
+<tr class="s3" data-score="3"><td>30</td><td><span class="co-name">Bench International</span><span class="co-state">Sydney, NSW</span><div class="co-type">Wholesale Outbound Operator</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.benchinternational.com.au" target="_blank">benchinternational.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:bench@benchinternational.com.au">bench@benchinternational.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>+61 2 9267 6333</span></div></td><td><div class="focus-tags"><span class="focus-tag wholesale">Wholesale</span><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Asia-Pacific</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">B2B wholesale; Australia-Pacific Asia specialist. Approach as ground operator for Vietnam FIT packages.</td></tr>
+
+<tr class="s3" data-score="3"><td>31</td><td><span class="co-name">Chimu Adventures</span><span class="co-state">Sydney, NSW</span><div class="co-type">Boutique Adventure Operator</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.chimuadventures.com.au" target="_blank">chimuadventures.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@chimuadventures.com.au">info@chimuadventures.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>+61 2 8208 5025</span></div></td><td><div class="focus-tags"><span class="focus-tag">South America</span><span class="focus-tag">Antarctica</span><span class="focus-tag adventure">Expedition</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Growing into Asia; expedition ethos matches adventurous luxury. Warm lead when they expand Vietnam programming.</td></tr>
+
+<tr class="s3" data-score="3"><td>32</td><td><span class="co-name">Creative Holidays</span><span class="co-state">Sydney, NSW</span><div class="co-type">Wholesale Operator</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.creativeholidays.com.au" target="_blank">creativeholidays.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag wholesale">Wholesale</span><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Asia</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Trade wholesale; distributes through agent network. Approach for Vietnam FIT wholesaling arrangement.</td></tr>
+
+<tr class="s3" data-score="3"><td>33</td><td><span class="co-name">Infinity Holidays</span><span class="co-state">Perth, WA</span><div class="co-type">Wholesale Travel</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.infinityholidays.com.au" target="_blank">infinityholidays.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:reservations@infinityholidays.com.au">reservations@infinityholidays.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag wholesale">Wholesale</span><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">WA Market</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Perth-based wholesale; Asia products range. WA travellers underserved market — good regional opportunity.</td></tr>
+
+<tr class="s3" data-score="3"><td>34</td><td><span class="co-name">Tempo Holidays</span><span class="co-state">Melbourne, VIC</span><div class="co-type">Wholesale Operator</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.tempoholidays.com.au" target="_blank">tempoholidays.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@tempoholidays.com.au">info@tempoholidays.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>+61 3 9415 9200</span></div></td><td><div class="focus-tags"><span class="focus-tag wholesale">Wholesale</span><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Asia</span><span class="focus-tag">Europe</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">B2B wholesale with Asia products incl. Vietnam. Approach for ground product listing.</td></tr>
+
+<tr class="s3" data-score="3"><td>35</td><td><span class="co-name">Discover the World Australia</span><span class="co-state">Sydney, NSW</span><div class="co-type">Specialist Outbound</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.discover-the-world.com.au" target="_blank">discover-the-world.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag">Specialist</span><span class="focus-tag">Exotic Destinations</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Specialises in unique/rare destinations; Vietnam fits 'less-travelled' positioning angle. Verify Asia scope.</td></tr>
+
+<tr class="s3" data-score="3"><td>36</td><td><span class="co-name">Journey Beyond</span><span class="co-state">Adelaide, SA</span><div class="co-type">Premium Experiences Operator</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.journeybeyond.com.au" target="_blank">journeybeyond.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag">Premium AU</span><span class="focus-tag">Expanding Asia</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">SA-headquartered; premium domestic but expanding portfolio. Watch for Asia expansion opportunities.</td></tr>
+
+<tr class="s3" data-score="3"><td>37</td><td><span class="co-name">Freestyle Holiday Projects</span><span class="co-state">Sydney, NSW</span><div class="co-type">Tailor-made Operator</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.freestyleholidays.com.au" target="_blank">freestyleholidays.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@freestyleholidays.com.au">info@freestyleholidays.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Thailand</span><span class="focus-tag">Tailor-made</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Boutique tailor-made with Vietnam product. Worth approaching for ground partnership.</td></tr>
+
+<tr class="s3" data-score="3"><td>38</td><td><span class="co-name">The Travel Corporation (AU)</span><span class="co-state">Sydney, NSW</span><div class="co-type">Multi-brand Touring Group</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.thetravelcorporation.com" target="_blank">thetravelcorporation.com</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Trafalgar</span><span class="focus-tag">Insight</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Parent of Trafalgar, Insight, Contiki. Approach Insight Vacations (premium line) for Vietnam ground partnerships.</td></tr>
+
+<tr class="s3" data-score="3"><td>39</td><td><span class="co-name">Inspired Adventures</span><span class="co-state">Sydney, NSW</span><div class="co-type">Adventure / Charity Travel</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.inspiredadventures.com.au" target="_blank">inspiredadventures.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@inspiredadventures.com.au">info@inspiredadventures.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag adventure">Charity Trek</span><span class="focus-tag">B Corp</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Vietnam trekking confirmed; purpose-driven B Corp. Co-brand a Vietnam impact tour with TAD's community experiences.</td></tr>
+
+<tr class="s3" data-score="3"><td>40</td><td><span class="co-name">Insight Vacations Australia</span><span class="co-state">Sydney, NSW</span><div class="co-type">Premium Guided Tours (TTC brand)</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.insightvacations.com/au" target="_blank">insightvacations.com/au</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Premium Guided</span><span class="focus-tag">SE Asia</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">TTC's premium touring brand; Vietnam in portfolio. Approach for pre/post tour extensions and exclusive add-ons.</td></tr>
+
+<tr class="s3" data-score="3"><td>41</td><td><span class="co-name">Ovation Global DMC</span><span class="co-state">Sydney, NSW</span><div class="co-type">MICE / Corporate Incentive</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.ovationglobal.com" target="_blank">ovationglobal.com</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:sydney@ovationglobal.com">sydney@ovationglobal.com</a></div><div class="contact-item"><span class="icon">📞</span><span>+61 2 9221 7733</span></div></td><td><div class="focus-tags"><span class="focus-tag mice">MICE</span><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Corporate</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Global MICE company with Sydney office; Vietnam incentive travel potential. Pitch exclusive corporate retreat product.</td></tr>
+
+<tr class="s3" data-score="3"><td>42</td><td><span class="co-name">Castaways Travel</span><span class="co-state">Melbourne, VIC</span><div class="co-type">Custom Itinerary Specialist</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.castaways.com.au" target="_blank">castaways.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@castaways.com.au">info@castaways.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag">Tailor-made</span><span class="focus-tag">Worldwide</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Boutique custom travel agency; Asia itineraries. Verify Vietnam scope before outreach.</td></tr>
+
+<tr class="s3" data-score="3"><td>43</td><td><span class="co-name">Wiltrans Travel</span><span class="co-state">Adelaide, SA</span><div class="co-type">Boutique Outbound Agency</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.wiltranstravel.com.au" target="_blank">wiltranstravel.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@wiltranstravel.com.au">info@wiltranstravel.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Asia</span><span class="focus-tag">SA Market</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">SA boutique agency; tailor-made travel. Adelaide market underserved — good regional partnership opportunity.</td></tr>
+
+<tr class="s3" data-score="3"><td>44</td><td><span class="co-name">Creative Events &amp; Incentives</span><span class="co-state">Sydney, NSW</span><div class="co-type">MICE / Corporate Travel</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.creativeevents.com.au" target="_blank">creativeevents.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@creativeevents.com.au">info@creativeevents.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag mice">MICE</span><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag">Corporate</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">MICE specialist; Vietnam corporate incentive market. Pitch TAD as exclusive Vietnam incentive ground partner.</td></tr>
+
+<tr class="s3" data-score="3"><td>45</td><td><span class="co-name">Silk Road Journeys Australia</span><span class="co-state">Melbourne, VIC</span><div class="co-type">Cultural Luxury Specialist</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.silkroadjourneys.com.au" target="_blank">silkroadjourneys.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@silkroadjourneys.com.au">info@silkroadjourneys.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag luxury">Cultural Luxury</span><span class="focus-tag">Asia</span><span class="focus-tag">Middle East</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell"><span class="verify-tag">⚠ Verify independently</span><br>Cultural luxury ethos; Asia itineraries. Verify if Vietnam is in current portfolio.</td></tr>
+
+<tr class="s3" data-score="3"><td>46</td><td><span class="co-name">Trek Tours Australia</span><span class="co-state">Brisbane, QLD</span><div class="co-type">Active Adventure Specialist</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.trektoursaustralia.com.au" target="_blank">trektoursaustralia.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><a href="mailto:info@trektoursaustralia.com.au">info@trektoursaustralia.com.au</a></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag adventure">Trekking</span><span class="focus-tag">Asia Active</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Trekking & hiking specialists; Vietnam confirmed. Approach for luxury upgrade tours with TAD private guide access.</td></tr>
+
+<tr class="s3" data-score="3"><td>47</td><td><span class="co-name">Adventure Associates</span><span class="co-state">Sydney, NSW</span><div class="co-type">Adventure Travel Specialist</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.adventureassociates.com.au" target="_blank">adventureassociates.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag adventure">Trekking</span><span class="focus-tag">Asia</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Small group adventure; Vietnam trekking. Lower priority unless they have premium product line.</td></tr>
+
+<tr class="s3" data-score="3"><td>48</td><td><span class="co-name">Grasshopper Adventures (AU)</span><span class="co-state">Asia-based / AU bookings</span><div class="co-type">Active Cycling Tours</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.grasshopperadventures.com" target="_blank">grasshopperadventures.com</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag vietnam">Vietnam</span><span class="focus-tag adventure">Cycling</span><span class="focus-tag">Active Asia</span></div></td><td style="text-align:center;"><span class="score-badge s3">3</span></td><td class="notes-cell">Thailand-based but strong AU bookings; Vietnam cycling is core product. Note: not AU-headquartered.</td></tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div><!-- /section block 3 -->
+
+  <!-- ─ FIT 2 ─ -->
+  <div class="section-block" data-score="2">
+    <div class="section-header s2">
+      <span class="stars">⭐⭐</span>
+      <span>Score 2 — LOW PRIORITY &nbsp;·&nbsp; Mass market / corporate; approach select premium divisions only</span>
+      <span class="tag">2 companies</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Company</th><th>Contact</th><th>Focus / Markets</th><th style="width:46px;text-align:center;">Score</th><th>Outreach Notes</th></tr>
+        </thead>
+        <tbody>
+<tr class="s2" data-score="2"><td>49</td><td><span class="co-name">Helloworld Travel</span><span class="co-state">National</span><div class="co-type">Large Retail Agency Network</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.helloworld.com.au" target="_blank">helloworld.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag">Mass Market</span><span class="focus-tag">Nationwide</span><span class="focus-tag">All Destinations</span></div></td><td style="text-align:center;"><span class="score-badge s2">2</span></td><td class="notes-cell">Largest AU retail network; mostly mass market. Approach only luxury-oriented franchise members if pursuing.</td></tr>
+<tr class="s2" data-score="2"><td>50</td><td><span class="co-name">Flight Centre Business Travel</span><span class="co-state">National</span><div class="co-type">Corporate / Business Travel</div></td><td class="contact-cell"><div class="contact-item"><span class="icon">🌐</span><a href="https://www.flightcentrebusiness.com.au" target="_blank">flightcentrebusiness.com.au</a></div><div class="contact-item"><span class="icon">✉️</span><span class="no-email">Check website contact form</span></div><div class="contact-item"><span class="icon">📞</span><span>Check website</span></div></td><td><div class="focus-tags"><span class="focus-tag mice">Corporate</span><span class="focus-tag">MICE</span><span class="focus-tag">Business</span></div></td><td style="text-align:center;"><span class="score-badge s2">2</span></td><td class="notes-cell">Mass corporate travel; low fit for slow-luxury. Approach only through specialist MICE/incentive team.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div><!-- /section block 2 -->
+
+  <!-- ══ TOP 5 CARDS ══════════════════════════════════════════════════════════ -->
+  <div class="top5-section">
+    <div class="top5-title">🎯 Top 5 Recommended — Outreach Now</div>
+    <div class="top5-grid">
+
+      <div class="top5-card">
+        <div class="rank"><div class="rank-num">1</div><div><div class="rank-name">Asia Escape Holidays</div><div class="rank-location">📍 Perth, WA · asiaescapeholidays.com.au</div></div></div>
+        <div class="pitch">Asia-only boutique operator; 10+ years; affluent AU couples & families. Already sells Vietnam — this is the ideal first call. Email directly and lead with exclusive, off-beaten-path experiences and private guide access unavailable through mainstream operators.</div>
+        <a href="mailto:info@asiaescapeholidays.com.au" class="cta">✉️ Email Now</a>
+      </div>
+
+      <div class="top5-card">
+        <div class="rank"><div class="rank-num">2</div><div><div class="rank-name">Contours Travel</div><div class="rank-location">📍 Melbourne, VIC · contourstravel.com.au</div></div></div>
+        <div class="pitch">30+ years as an Asia tailor-made specialist; deeper Vietnam product than almost any other AU operator. Brand ethos — cultural depth, small groups, boutique stays — is TAD's mirror image. Pitch as your exclusive ground partner: "their expertise meets our access."</div>
+        <a href="mailto:info@contourstravel.com.au" class="cta">✉️ Email Now</a>
+      </div>
+
+      <div class="top5-card">
+        <div class="rank"><div class="rank-num">3</div><div><div class="rank-name">Travel Associates Australia</div><div class="rank-location">📍 National · travelassociates.com</div></div></div>
+        <div class="pitch">AUS/NZ's leading luxury agency with 200+ advisors nationwide. Virtuoso-equivalent client base. Approach head office to propose a preferred supplier arrangement. Use TAD's private villa & exclusive experience portfolio to stand out from other Vietnam operators.</div>
+        <a href="https://www.travelassociates.com" target="_blank" class="cta">🌐 Visit Website</a>
+      </div>
+
+      <div class="top5-card">
+        <div class="rank"><div class="rank-num">4</div><div><div class="rank-name">Luxury Women's Tours</div><div class="rank-location">📍 Brisbane, QLD · luxurywomenstours.com.au</div></div></div>
+        <div class="pitch">Already runs a 23-day Indochina luxury tour. Perfect alignment on audience (women 45+, cultural depth, boutique hotels). Propose co-designing a TAD-branded women's Vietnam signature experience — you're their boots-on-the-ground partner who unlocks places unavailable publicly.</div>
+        <a href="https://www.luxurywomenstours.com.au" target="_blank" class="cta">🌐 Visit Website</a>
+      </div>
+
+      <div class="top5-card">
+        <div class="rank"><div class="rank-num">5</div><div><div class="rank-name">Audley Travel Australia</div><div class="rank-location">📍 Sydney, NSW · audleytravel.com/au</div></div></div>
+        <div class="pitch">UK's most respected bespoke travel brand with a dedicated AU office and country-specialist model. Vietnam is an active destination. Approach the Vietnam country specialist directly and offer a guided famil. They sell high-spend clients — your slow-luxury model is a perfect match.</div>
+        <a href="https://www.audleytravel.com/au" target="_blank" class="cta">🌐 Visit Website</a>
+      </div>
+
+    </div>
+  </div><!-- /top5 -->
+
+</div><!-- /main -->
+
+<!-- ══ FOOTER ════════════════════════════════════════════════════════════════ -->
+<div class="footer">
+  <strong>The Ant Adventures</strong> · Vietnam Slow-Luxury Travel · taipham@theantadventures.com · Compiled June 2026
+</div>
+
+<!-- ══ JS ════════════════════════════════════════════════════════════════════ -->
+<script>
+  let activeScore = 'all';
+
+  function filterTable() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr[data-score]');
+    let shown = 0;
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      const score = row.dataset.score;
+      const matchSearch = q === '' || text.includes(q);
+      const matchScore = activeScore === 'all' || score === activeScore;
+      if (matchSearch && matchScore) {
+        row.classList.remove('hidden');
+        shown++;
+      } else {
+        row.classList.add('hidden');
+      }
+    });
+    // Hide section blocks if all rows hidden
+    document.querySelectorAll('.section-block').forEach(block => {
+      const blockScore = block.dataset.score;
+      const visibleRows = block.querySelectorAll('tbody tr[data-score]:not(.hidden)');
+      block.style.display = visibleRows.length === 0 ? 'none' : '';
+    });
+    document.getElementById('countBadge').textContent = shown + ' ' + (shown === 1 ? 'company' : 'companies') + ' shown';
+  }
+
+  function filterScore(score, btn) {
+    activeScore = score;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterTable();
+  }
+</script>
+</body>
+</html>
